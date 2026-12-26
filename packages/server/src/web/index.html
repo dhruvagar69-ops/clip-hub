@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip Hub</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>Clip Hub</h1><p id="status" role="status">Connecting</p></header>
+<main>
+  <section id="pairing" hidden>
+    <p>Scan the QR code on the laptop, or type its 6-digit code.</p>
+    <form id="pairForm"><input id="code" inputmode="numeric" maxlength="7" placeholder="123 456" aria-label="Pairing code" required><button>Pair</button></form>
+  </section>
+  <div id="app" hidden>
+    <section class="board" id="latest" aria-label="Latest copy"></section>
+    <form id="sendForm"><textarea id="text" rows="3" placeholder="Paste here to send to your devices" aria-label="Text to send" required></textarea><button>Send</button></form>
+    <input id="search" type="search" placeholder="Search history" aria-label="Search history">
+    <ul id="list"></ul>
+    <section id="admin" hidden>
+      <button id="addPhone" type="button">Add a phone</button>
+      <div id="qr"></div>
+      <h2>Connected devices</h2>
+      <ul id="devices"></ul>
+    </section>
+    <section id="self" hidden>
+      <button id="disconnect" type="button">Disconnect this device</button>
+    </section>
+  </div>
+</main>
+<p id="toast" role="status"></p>
+<script src="/app.js"></script>
+</body>
+</html>

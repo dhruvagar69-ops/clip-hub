@@ -1,0 +1,20 @@
+{
+  "name": "cliphub",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @cliphub/server",
+    "pair": "npm run pair -w @cliphub/server",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "agent": "npm run agent -w @cliphub/agent --"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "LAN-only clipboard sync with a searchable history: a Windows laptop hub, a Windows agent, and a phone web page. No cloud.",
+  "license": "MIT"
+}

@@ -1,0 +1,29 @@
+:root{color-scheme:light dark;--bg:#edeff2;--paper:#fff;--ink:#17212b;--muted:#5b6773;--line:#d5dae1;--board:#e8701a;--clip:#2a2f36}
+@media (prefers-color-scheme:dark){:root{--bg:#171b21;--paper:#222831;--ink:#e9edf1;--muted:#9ba7b4;--line:#343c47;--clip:#0d0f12}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:40rem;padding:1rem 1rem 4rem;background:var(--bg);color:var(--ink);font:1rem/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:1.25rem;margin:0}
+header p,small{color:var(--muted);font-size:.85rem}
+input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:.5rem;background:var(--paper);padding:.7rem}
+input,textarea{width:100%}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--board);outline-offset:2px}
+form{display:flex;gap:.5rem;margin:1rem 0;align-items:stretch}
+.board{position:relative;margin-top:1.5rem;padding:1.4rem .7rem .7rem;border-radius:1rem;background:var(--board)}
+.board::before{content:"";position:absolute;top:-.55rem;left:50%;width:6rem;height:1.4rem;margin-left:-3rem;border-radius:.45rem;background:var(--clip)}
+.clip{display:block;width:100%;text-align:left;font-weight:400;border:0;padding:.8rem}
+.clip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.board .clip{min-height:6rem;font-size:1.2rem}
+.board .clip span{-webkit-line-clamp:8}
+.clip small{display:block;margin-top:.4rem}
+ul{list-style:none;margin:.75rem 0;padding:0;display:grid;gap:.4rem}
+#qr img{display:block;width:15rem;margin:1rem 0;background:#fff;border-radius:.5rem}
+h2{font-size:1rem;margin:1.5rem 0 .5rem}
+.device{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.5rem;background:var(--paper)}
+.device small{display:block}
+.device.gone{opacity:.6}
+#self{margin-top:2rem}
+#toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);margin:0;padding:.5rem 1rem;border-radius:2rem;background:var(--clip);color:#fff;white-space:nowrap}
+#toast:empty{display:none}

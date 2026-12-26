@@ -1,0 +1,37 @@
+import type { DeviceInfo, Item, ItemType, ListQuery, Mode, Platform } from '@cliphub/protocol';
+
+/** Storage interfaces. The history logic only knows these, so PostgreSQL is one adapter among possible ones. */
+
+export interface NewItem {
+  hash: string;
+  content: string;
+  type: ItemType;
+  size: number;
+  deviceId: string;
+  deviceName: string;
+}
+
+export interface ItemStore {
+  /** Inserts, or re-copies an existing item to the top. 'duplicate' means it already was the newest item. */
+  upsert(item: NewItem): Promise<{ item: Item; status: 'created' | 'bumped' | 'duplicate' }>;
+  /** Explicit "use this old item again". Always moves it to the top. */
+  bump(id: string): Promise<Item | null>;
+  list(query: Pick<ListQuery, 'limit' | 'offset' | 'q' | 'pinned' | 'sinceSeq'>): Promise<Item[]>;
+  setPinned(id: string, pinned: boolean): Promise<Item | null>;
+  remove(id: string): Promise<boolean>;
+  clear(includePinned: boolean): Promise<number>;
+  /** Deletes unpinned items beyond maxItems newest, or unused for retentionDays. Returns the deleted ids. */
+  prune(maxItems: number, retentionDays: number): Promise<string[]>;
+  latestSeq(): Promise<number>;
+}
+
+export interface Device extends DeviceInfo {}
+
+export interface DeviceStore {
+  insert(d: { name: string; platform: Platform; tokenHash: string }): Promise<Device>;
+  findByTokenHash(hash: string): Promise<Device | null>;
+  touch(id: string): Promise<void>;
+  setMode(id: string, mode: Mode): Promise<Device | null>;
+  revoke(id: string): Promise<boolean>;
+  list(): Promise<Device[]>;
+}
