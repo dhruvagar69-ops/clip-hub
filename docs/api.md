@@ -11,7 +11,7 @@ token as `?token=` because browsers cannot set headers on a WebSocket. Errors lo
 | `GET /v1/me` | device | this device's name and mode |
 | `DELETE /v1/me` | device | disconnect this device (any mode) |
 | `GET /v1/items?limit=5` | receive | newest first. Also `offset`, `q` (search), `pinned`, `sinceSeq` (catch-up) |
-| `POST /v1/items` | send | `{content}`: `created`, `bumped` (old text moved to the top) or `duplicate` |
+| `POST /v1/items` | send | `{content, queuedMs?}`: `created`, `bumped` (old text moved to the top), `duplicate`, or `filed` (a queued copy older than the latest: history only) |
 | `POST /v1/items/:id/use` | send | select an old item: it becomes the latest |
 | `PATCH /v1/items/:id` | send | `{pinned}` |
 | `POST /v1/items/delete` | send | `{ids}` (1 to 200): delete exactly these, returns `{deleted}` |

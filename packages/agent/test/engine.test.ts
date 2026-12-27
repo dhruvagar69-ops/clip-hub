@@ -189,6 +189,27 @@ describe('reliability: outages, missed events and dead connections', () => {
     }
   });
 
+  it('a copy queued while cut off never replaces a newer copy from another device', async () => {
+    const a = await f.make('A');
+    const b = await t.pairDevice('B');
+    const port = t.port;
+    await t.close();
+    await waitUntil(() => a.engine.state !== 'online');
+    a.clip.copy('old from A');
+    await settle(2300); // long enough to count as queued
+    await new PgItemStore(pool).upsert({ hash: 'n', content: 'newer from B', type: 'text', size: 12, deviceId: b.id, deviceName: 'B' });
+    const hub2 = await restartHubOn(port, { heartbeatMs: 40 });
+    try {
+      await waitUntil(() => a.engine.pending === 0 && a.clip.text === 'newer from B', 5000);
+      await settle(300);
+      const items = (await t.api('GET', '/v1/items', { token: observer.token })).json.items as any[];
+      assert.deepEqual(items.map((i) => i.content), ['newer from B', 'old from A']);
+      assert.equal(a.clip.text, 'newer from B');
+    } finally {
+      await hub2.close();
+    }
+  });
+
   it('a database outage is survived: the copy is retried and arrives once the database is back', async () => {
     const a = await f.make('A');
     const original = PgItemStore.prototype.upsert;

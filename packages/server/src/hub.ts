@@ -4,6 +4,7 @@ import {
   ModeSchema,
   PairRequestSchema,
   HEARTBEAT_MS,
+  MAX_CONTENT_BYTES,
   PROTOCOL_VERSION,
   UpdateItemRequestSchema,
   errorBody,
@@ -184,9 +185,10 @@ export function createHub(opts: HubOptions) {
     seq: await history.latestSeq(),
   }));
 
-  app.post('/v1/items', { preHandler: auth('send') }, async (req) => {
-    const { content } = CreateItemRequestSchema.parse(req.body);
-    return history.add(actor(req), content);
+  // JSON escaping can turn one byte of text into six, so the body may be far larger than the 500 KB text limit.
+  app.post('/v1/items', { preHandler: auth('send'), bodyLimit: 6 * MAX_CONTENT_BYTES + 1024 }, async (req) => {
+    const { content, queuedMs } = CreateItemRequestSchema.parse(req.body);
+    return history.add(actor(req), content, queuedMs);
   });
 
   app.post('/v1/items/:id/use', { preHandler: auth('send') }, async (req) => ({
@@ -269,7 +271,7 @@ export function createHub(opts: HubOptions) {
     ws.on('pong', () => (sock.alive = true));
     ws.on('close', () => socks.delete(sock));
     ws.on('error', () => socks.delete(sock));
-    const hello: ServerEvent = { type: 'hello', hubId: opts.hubId, seq: await history.latestSeq() };
+    const hello: ServerEvent = { type: 'hello', hubId: opts.hubId, seq: await history.latestSeq().catch(() => lastSeq) };
     ws.send(JSON.stringify(hello));
   }
 

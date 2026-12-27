@@ -56,8 +56,7 @@ missed events, silent hub (watchdog), modes, revoke, Ctrl+C and SIGTERM shutdown
 it has a single maintainer and no release in about a year, so the agent is built to run fine without it).
 `npm run agent -- doctor` checks the Windows pieces on your machine and says exactly what failed.
 
-On Linux there is no secret-clip detection, and on GNOME/Wayland clipboard reading in the background may not work (see
-the note about `wl-clipboard` and XWayland in the repo README). Windows is the supported target.
+On Linux there is no secret-clip detection, and on GNOME/Wayland clipboard reading in the background may not work (if it fails, try without `wl-clipboard` installed so that `xsel` is used through XWayland, or log in with "Ubuntu on Xorg"). Windows is the supported target.
 
 ## Layout
 

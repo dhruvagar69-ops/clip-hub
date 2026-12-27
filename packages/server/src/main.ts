@@ -4,6 +4,7 @@ import os from 'node:os';
 import Bonjour from 'bonjour-service';
 import pg from 'pg';
 import { getOrCreateMeta, migrate, waitForDb } from './db.js';
+import { positiveInt } from './settings.js';
 import { createHub, DEFAULT_RETENTION } from './hub.js';
 import { lanAddresses } from './net.js';
 import { PgDeviceStore, PgItemStore } from './pgStore.js';
@@ -41,8 +42,8 @@ const hub = createHub({
   hubId,
   hubName,
   retention: {
-    maxItems: Number(process.env.MAX_ITEMS ?? DEFAULT_RETENTION.maxItems),
-    days: Number(process.env.RETENTION_DAYS ?? DEFAULT_RETENTION.days),
+    maxItems: positiveInt('MAX_ITEMS', process.env.MAX_ITEMS, DEFAULT_RETENTION.maxItems),
+    days: positiveInt('RETENTION_DAYS', process.env.RETENTION_DAYS, DEFAULT_RETENTION.days),
   },
   logger: false,
 });

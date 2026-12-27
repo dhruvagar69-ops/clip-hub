@@ -16,6 +16,7 @@
   let timers = [];
   let selected = null; // ids ticked while selecting, null when not selecting
   let shownIds = []; // what is on screen now (all items, or the search matches)
+  let found = null; // the hub's search results, which also cover items older than the ones loaded here
 
   const toast = (text) => {
     $('toast').textContent = text;
@@ -108,7 +109,7 @@
 
   function render() {
     const query = $('search').value.trim().toLowerCase();
-    const shown = items.filter((i) => i.content.toLowerCase().includes(query));
+    const shown = query ? (found ?? items.filter((i) => i.content.toLowerCase().includes(query))) : items;
     shownIds = shown.map((i) => i.id);
     updateBar();
     $('latest').hidden = !!query || !items.length;
@@ -123,16 +124,36 @@
     if (!items.length) $('list').textContent = 'Nothing copied yet. Copy something on any device, or send it from here.';
   }
 
+  async function search() {
+    const q = $('search').value.trim();
+    if (!q) return;
+    const res = await api('GET', '/v1/items?limit=200&q=' + encodeURIComponent(q)).catch(() => null);
+    if (res && $('search').value.trim() === q) {
+      found = res.items;
+      render();
+    }
+  }
+
   async function load() {
     me = await api('GET', '/v1/me');
     const canReceive = me.mode === 'SYNC' || me.mode === 'RECEIVE_ONLY';
     $('sendForm').hidden = !(me.mode === 'SYNC' || me.mode === 'SEND_ONLY');
     items = canReceive ? (await api('GET', '/v1/items?limit=100')).items : [];
     render();
+    await search();
   }
 
   function connect() {
     if (!token) return;
+    // A device that may not receive gets no socket (the hub refuses it). Ask again now and then in case that changes.
+    if (me && (me.mode === 'SEND_ONLY' || me.mode === 'DISABLED')) {
+      lastHeard = Date.now();
+      load().then(
+        () => ($('status').textContent = me.mode === 'DISABLED' ? 'Switched off on the hub' : 'Connected, send only'),
+        (e) => (e.status === 401 ? forget() : ($('status').textContent = 'Hub not reachable, retrying')),
+      );
+      return;
+    }
     if (socket) socket.onclose = null;
     socket?.close();
     socket = new WebSocket('ws://' + location.host + '/v1/ws?token=' + encodeURIComponent(token));
@@ -150,6 +171,7 @@
       else if (ev.type === 'resync') return void load().catch(() => {});
       else return;
       render();
+      search();
     };
     socket.onclose = () => {
       $('status').textContent = 'Hub not reachable, retrying';
@@ -262,7 +284,11 @@
       (err) => toast(err.message),
     );
   };
-  $('search').oninput = render;
+  $('search').oninput = () => {
+    found = null;
+    render();
+    search();
+  };
   $('select').onclick = () => setSelection(new Set());
   $('cancel').onclick = () => setSelection(null);
   $('selectAll').onclick = () => setSelection(new Set(shownIds));

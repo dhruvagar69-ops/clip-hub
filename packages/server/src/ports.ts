@@ -9,11 +9,13 @@ export interface NewItem {
   size: number;
   deviceId: string;
   deviceName: string;
+  /** How long ago it was copied. Above zero only for copies that waited in a client's outbox. */
+  ageMs?: number;
 }
 
 export interface ItemStore {
   /** Inserts, or re-copies an existing item to the top. 'duplicate' means it already was the newest item. */
-  upsert(item: NewItem): Promise<{ item: Item; status: 'created' | 'bumped' | 'duplicate' }>;
+  upsert(item: NewItem): Promise<{ item: Item; status: 'created' | 'bumped' | 'duplicate' | 'filed' }>;
   /** Explicit "use this old item again". Always moves it to the top. */
   bump(id: string): Promise<Item | null>;
   list(query: Pick<ListQuery, 'limit' | 'offset' | 'q' | 'pinned' | 'sinceSeq'>): Promise<Item[]>;

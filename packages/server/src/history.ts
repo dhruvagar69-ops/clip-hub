@@ -31,7 +31,9 @@ export class HistoryManager extends EventEmitter {
   }
 
   /** A device copied something. Same text again moves the old item to the top instead of adding a duplicate. */
-  async add(actor: Actor, content: string) {
+  async add(actor: Actor, content: string, ageMs = 0) {
+    // PostgreSQL text cannot hold NUL, and a 500 would make clients retry it forever.
+    if (content.includes('\u0000')) throw new HubError(400, 'invalid_content', 'text containing a NUL character cannot be stored');
     const size = Buffer.byteLength(content, 'utf8');
     if (size > MAX_CONTENT_BYTES) throw new HubError(413, 'too_large', `clip is larger than ${MAX_CONTENT_BYTES / 1024} KB`);
     const result = await this.store.upsert({
@@ -41,8 +43,11 @@ export class HistoryManager extends EventEmitter {
       size,
       deviceId: actor.id,
       deviceName: actor.name,
+      ageMs,
     });
-    if (result.status !== 'duplicate') this.publish({ type: 'item', item: result.item, status: result.status });
+    // An old copy that arrived late only joins the history: nobody's clipboard should change for it.
+    if (result.status === 'filed') this.publish({ type: 'resync' });
+    else if (result.status !== 'duplicate') this.publish({ type: 'item', item: result.item, status: result.status });
     return result;
   }
 

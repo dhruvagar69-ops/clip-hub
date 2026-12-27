@@ -73,11 +73,15 @@ export const PairResponseSchema = z.object({
 });
 export type PairResponse = z.infer<typeof PairResponseSchema>;
 
-export const CreateItemRequestSchema = z.object({ content: z.string().min(1) });
+export const CreateItemRequestSchema = z.object({
+  content: z.string().min(1),
+  queuedMs: z.number().int().min(0).max(86_400_000).optional(), // how long the copy waited to be sent
+});
 export const CreateItemResponseSchema = z.object({
   item: ItemSchema,
-  /** created: new text. bumped: old text copied again, moved to the top. duplicate: already the latest item. */
-  status: z.enum(['created', 'bumped', 'duplicate']),
+  /** created: new text. bumped: old text copied again, moved to the top. duplicate: already the latest item,
+   *  filed: a queued copy older than the latest, added to history only. */
+  status: z.enum(['created', 'bumped', 'duplicate', 'filed']),
 });
 export type CreateItemResponse = z.infer<typeof CreateItemResponseSchema>;
 

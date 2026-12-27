@@ -31,6 +31,8 @@ export interface EngineOptions {
 
 // The hub echoes our own copy back within milliseconds. This window only has to cover that.
 const ECHO_WINDOW_MS = 3000;
+// A copy sent later than this waited in the outbox, so the hub is told its age.
+const QUEUED_AFTER_MS = 2000;
 
 /**
  * The client core, following the "client contract" in docs/architecture.md:
@@ -198,10 +200,11 @@ export class ClientEngine extends EventEmitter {
           continue;
         }
         try {
-          const r = await this.api.create(entry.content);
+          const waited = Date.now() - entry.queuedAt;
+          const r = await this.api.create(entry.content, waited > QUEUED_AFTER_MS ? waited : undefined);
           this.outbox.shift();
           this.flushAttempt = 0;
-          if (r.status === 'duplicate') this.consumeSent(entry.content); // already the latest: no echo will come
+          if (r.status === 'duplicate' || r.status === 'filed') this.consumeSent(entry.content); // no echo will come
           else this.emit('sent', { length: entry.content.length });
         } catch (e) {
           if (e instanceof HubApiError && e.status === 401) return this.unpaired();
@@ -331,6 +334,7 @@ export class ClientEngine extends EventEmitter {
         this.catchAgain = false;
         const liveBefore = this.liveItems;
         let candidate: Item | null = null;
+        const changed = new Set<string>();
         if (this.lastSeenSeq === null) {
           const r = await this.api.list({ limit: this.o.recentCount });
           this.lastSeenSeq = Math.max(this.lastSeenSeq ?? 0, r.seq); // a live event may have moved it on while we waited
@@ -342,12 +346,14 @@ export class ClientEngine extends EventEmitter {
             const r = await this.api.list({ sinceSeq: since, limit: 200 });
             for (const it of r.items) {
               since = Math.max(since, it.seq);
-              candidate = it; // ascending by seq: the last one is the newest
+              changed.add(it.id);
             }
             if (r.items.length < 200) break;
           }
           this.lastSeenSeq = Math.max(this.lastSeenSeq, since);
           await this.refreshRecent();
+          const latest = this.recent[0];
+          if (latest && changed.has(latest.id)) candidate = latest;
         }
         // Only a fresh copy is pasted over the clipboard. Older ones just appear in the recent list.
         // (Compares the hub's clock with this one, which is exact when the hub runs on this computer.)

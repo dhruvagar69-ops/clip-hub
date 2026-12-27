@@ -105,8 +105,8 @@ export class HubApi {
     return this.request('GET', `/v1/items?${p}`, ListItemsResponseSchema);
   }
 
-  create(content: string) {
-    return this.request('POST', '/v1/items', CreateItemResponseSchema, { content });
+  create(content: string, queuedMs?: number) {
+    return this.request('POST', '/v1/items', CreateItemResponseSchema, { content, queuedMs });
   }
 
   use(id: string) {
