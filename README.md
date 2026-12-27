@@ -14,6 +14,7 @@ the home Wi-Fi.
 
 - **Copy here, paste there.** Copy on any connected device and the others get it near-instantly. Pick any older item
   from the history to use it again: it moves to the top without creating a duplicate.
+- **Clean up in bulk.** Select items, or select all, and delete them after a confirmation.
 - **One history on your laptop**, stored in PostgreSQL, with search. It keeps the newest 100 unpinned items for up to
   15 days (configurable), and pinned items are never deleted.
 - **Phones need no app.** The hub serves a web page: scan the QR code on the laptop's dashboard and the phone is paired.
