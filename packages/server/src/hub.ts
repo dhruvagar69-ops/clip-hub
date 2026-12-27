@@ -198,6 +198,13 @@ export function createHub(opts: HubOptions) {
     item: await history.setPinned(idParam.parse(req.params).id, UpdateItemRequestSchema.parse(req.body).pinned),
   }));
 
+  app.post('/v1/items/delete', { preHandler: auth('send') }, async (req) => {
+    // Checked by hand, not with a zod array schema: the zod version in use has an advisory about array checks.
+    const ids = (req.body as { ids?: unknown } | null)?.ids;
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 200) throw new HubError(400, 'invalid_request', 'ids: send 1 to 200 item ids');
+    return { deleted: await history.removeMany(ids.map((id) => idParam.parse({ id }).id)) };
+  });
+
   app.delete('/v1/items/:id', { preHandler: auth('send') }, async (req, reply) => {
     await history.remove(idParam.parse(req.params).id);
     return reply.status(204).send();

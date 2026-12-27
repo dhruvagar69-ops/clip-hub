@@ -74,6 +74,13 @@ export class HistoryManager extends EventEmitter {
     this.publish({ type: 'item.deleted', id });
   }
 
+  /** The user's selection. One 'resync' for the lot, so clients refetch once instead of once per item. */
+  async removeMany(ids: string[]): Promise<number> {
+    const n = await this.store.removeMany(ids);
+    if (n > 0) this.publish({ type: 'resync' });
+    return n;
+  }
+
   async clear(includePinned = false): Promise<number> {
     const n = await this.store.clear(includePinned);
     if (n > 0) this.publish({ type: 'resync' });

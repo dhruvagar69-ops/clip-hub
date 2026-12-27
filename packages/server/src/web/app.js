@@ -14,6 +14,8 @@
   let lastHeard = 0;
   let toastTimer;
   let timers = [];
+  let selected = null; // ids ticked while selecting, null when not selecting
+  let shownIds = []; // what is on screen now (all items, or the search matches)
 
   const toast = (text) => {
     $('toast').textContent = text;
@@ -64,7 +66,16 @@
     const meta = document.createElement('small');
     meta.textContent = 'From ' + item.sourceDeviceName + ', ' + ago(item.lastUsedAt);
     b.append(text, meta);
+    if (selected) {
+      b.setAttribute('role', 'checkbox');
+      b.setAttribute('aria-checked', selected.has(item.id));
+    }
     b.onclick = () => {
+      if (selected) {
+        if (!selected.delete(item.id)) selected.add(item.id);
+        b.setAttribute('aria-checked', selected.has(item.id));
+        return updateBar();
+      }
       copy(item.content).then(
         () => {
           toast('Copied');
@@ -76,9 +87,30 @@
     return b;
   }
 
+  const chosen = () => shownIds.filter((id) => selected?.has(id));
+
+  function updateBar() {
+    const canDelete = me?.mode === 'SYNC' || me?.mode === 'SEND_ONLY';
+    if (!canDelete || !items.length) selected = null;
+    $('bar').hidden = !canDelete || !items.length;
+    $('select').hidden = !!selected;
+    for (const id of ['selectAll', 'count', 'delete', 'cancel']) $(id).hidden = !selected;
+    const n = chosen().length;
+    $('count').textContent = n + ' selected';
+    $('delete').disabled = !n;
+  }
+
+  function setSelection(next) {
+    selected = next;
+    updateBar();
+    render();
+  }
+
   function render() {
     const query = $('search').value.trim().toLowerCase();
     const shown = items.filter((i) => i.content.toLowerCase().includes(query));
+    shownIds = shown.map((i) => i.id);
+    updateBar();
     $('latest').hidden = !!query || !items.length;
     $('latest').replaceChildren(...(items.length ? [button(items[0])] : []));
     $('list').replaceChildren(
@@ -196,6 +228,7 @@
     localStorage.removeItem(KEY);
     token = null;
     me = null;
+    selected = null;
     timers.forEach(clearInterval);
     timers = [];
     if (socket) {
@@ -230,6 +263,21 @@
     );
   };
   $('search').oninput = render;
+  $('select').onclick = () => setSelection(new Set());
+  $('cancel').onclick = () => setSelection(null);
+  $('selectAll').onclick = () => setSelection(new Set(shownIds));
+  $('delete').onclick = async () => {
+    const ids = chosen(); // fixed now: copies arriving while the question is open are not included
+    if (!confirm('Delete ' + ids.length + (ids.length === 1 ? ' item' : ' items') + '? They are removed from history on all devices. This cannot be undone.')) return;
+    try {
+      const res = await api('POST', '/v1/items/delete', { ids });
+      toast('Deleted ' + res.deleted);
+      setSelection(null);
+      await load();
+    } catch (err) {
+      toast(err.message);
+    }
+  };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     connect();

@@ -19,6 +19,8 @@ export interface ItemStore {
   list(query: Pick<ListQuery, 'limit' | 'offset' | 'q' | 'pinned' | 'sinceSeq'>): Promise<Item[]>;
   setPinned(id: string, pinned: boolean): Promise<Item | null>;
   remove(id: string): Promise<boolean>;
+  /** Deletes exactly these items; ids that no longer exist are ignored. */
+  removeMany(ids: string[]): Promise<number>;
   clear(includePinned: boolean): Promise<number>;
   /** Deletes unpinned items beyond maxItems newest, or unused for retentionDays. Returns the deleted ids. */
   prune(maxItems: number, retentionDays: number): Promise<string[]>;

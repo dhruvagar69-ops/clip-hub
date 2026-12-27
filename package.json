@@ -16,5 +16,9 @@
     "node": ">=22"
   },
   "description": "LAN-only clipboard sync with a searchable history: a Windows laptop hub, a Windows agent, and a phone web page. No cloud.",
-  "license": "MIT"
+  "license": "MIT",
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "koffi@3.5.0": true
+  }
 }

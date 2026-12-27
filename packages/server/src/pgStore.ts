@@ -87,6 +87,10 @@ export class PgItemStore implements ItemStore {
     return ((await this.pool.query('delete from items where id = $1', [id])).rowCount ?? 0) > 0;
   }
 
+  async removeMany(ids: string[]) {
+    return (await this.pool.query('delete from items where id = any($1::uuid[])', [ids])).rowCount ?? 0;
+  }
+
   async clear(includePinned: boolean) {
     const r = await this.pool.query('delete from items where $1::boolean or not pinned', [includePinned]);
     return r.rowCount ?? 0;

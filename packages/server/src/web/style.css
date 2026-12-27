@@ -25,5 +25,10 @@ h2{font-size:1rem;margin:1.5rem 0 .5rem}
 .device small{display:block}
 .device.gone{opacity:.6}
 #self{margin-top:2rem}
+#bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.5rem;padding:.5rem 0;background:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+.clip[role=checkbox]{position:relative;padding-left:2.6rem}
+.clip[role=checkbox]::before{content:"";position:absolute;left:.8rem;top:1rem;width:1.1rem;height:1.1rem;border:2px solid var(--muted);border-radius:.25rem;line-height:.95rem;text-align:center;font-size:.9rem}
+.clip[aria-checked=true]::before{content:"\2713";background:var(--board);border-color:var(--board);color:#fff}
 #toast{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);margin:0;padding:.5rem 1rem;border-radius:2rem;background:var(--clip);color:#fff;white-space:nowrap}
 #toast:empty{display:none}

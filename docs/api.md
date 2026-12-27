@@ -14,6 +14,7 @@ token as `?token=` because browsers cannot set headers on a WebSocket. Errors lo
 | `POST /v1/items` | send | `{content}`: `created`, `bumped` (old text moved to the top) or `duplicate` |
 | `POST /v1/items/:id/use` | send | select an old item: it becomes the latest |
 | `PATCH /v1/items/:id` | send | `{pinned}` |
+| `POST /v1/items/delete` | send | `{ids}` (1 to 200): delete exactly these, returns `{deleted}` |
 | `DELETE /v1/items/:id`, `DELETE /v1/items` | send | delete one, or clear everything unpinned (`?includePinned=true` for all) |
 | `GET /v1/ws?token=` | receive | events: `hello`, `item`, `item.updated`, `item.deleted`, `resync`, `heartbeat` (every 15 s, with the newest `seq`) |
 | `POST /v1/admin/pairing`, `GET/PATCH/DELETE /v1/admin/devices` | **hub computer only** | pairing sessions, device list, modes, revoke |

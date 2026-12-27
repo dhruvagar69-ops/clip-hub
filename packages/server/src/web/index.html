@@ -14,6 +14,13 @@
     <form id="pairForm"><input id="code" inputmode="numeric" maxlength="7" placeholder="123 456" aria-label="Pairing code" required><button>Pair</button></form>
   </section>
   <div id="app" hidden>
+    <div id="bar" hidden>
+      <button id="select" type="button">Select</button>
+      <button id="selectAll" type="button" hidden>Select all</button>
+      <span id="count" role="status" hidden></span>
+      <button id="delete" type="button" hidden>Delete</button>
+      <button id="cancel" type="button" hidden>Cancel</button>
+    </div>
     <section class="board" id="latest" aria-label="Latest copy"></section>
     <form id="sendForm"><textarea id="text" rows="3" placeholder="Paste here to send to your devices" aria-label="Text to send" required></textarea><button>Send</button></form>
     <input id="search" type="search" placeholder="Search history" aria-label="Search history">
